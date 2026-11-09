@@ -2,7 +2,7 @@
 public class Body {
 	public static void main(String[] args) {
 		// 5 years of simulation
-		double T = 1157788000.0;
+		double T = 157788000.0;
 		// fast forward 25000 second per calculation
 		double dt = 25000.0;
 		
@@ -22,53 +22,61 @@ public class Body {
 		StdDraw.setYscale(-R, R);
 		StdDraw.enableDoubleBuffering();
 		
-		//sun at (0, 0) on coordinate plane
-		StdDraw.setPenColor(StdDraw.YELLOW);
-		StdDraw.filledCircle(0, 0, 1.0e10);
-		
-		//sun stuff
+		//sun position
 		double sunX = 0;
 		double sunY = 0;
 		
-		
-		
-		
-		
-		
-		
-		
-		//earth t=0 position
+		//earth initial values
 		double earthX = 1.496e11;
 		double earthY = 0;
-		
-		double ESx = sunX - earthX;
-		double ESy = sunY - earthY;
-		
-		double r = Math.sqrt(ESx*ESx+ESy*ESy);
-		
-		//Gravitational Force
-		F = G * earthMass * sunMass / (r * r);
-		//Components
-		double Fx = F * ESx / r;
-		double Fy = F * ESy / r;
-		
-		double ax = Fx / earthMass;
-		double ay = Fy / earthMass;
 		
 		double earthVx = 0;
 		double earthVy = 2.98e4;
 		
-		StdDraw.setPenColor(StdDraw.BLUE);
-		StdDraw.filledCircle(earthX, earthY, 5.0e9);
-		
-		// displays application
-		StdDraw.show();
-		
-		
-		//* testing the values 
-		System.out.println("Force X: " + Fx);
-		System.out.println("Force Y: " + Fy);
-		System.out.println("Acceleration X: " + ax);
-		System.out.println("Acceleration Y: " + ay);
+		for (double t = 0; t < T; t += dt) {
+			
+			//using pythagorean theorem to find distance
+			
+			//earth position
+			double E_S_dx = sunX - earthX;
+			double E_S_dy = sunY - earthY;
+			double r = Math.sqrt(E_S_dx*E_S_dx+E_S_dy*E_S_dy);
+			
+			// force vectors of Earth
+			F = G * earthMass * sunMass / (r * r);
+			
+			double Fx = F * E_S_dx / r;
+			double Fy = F * E_S_dy / r;
+			
+			// acceleration of Earth
+			double ax = Fx / earthMass;
+			double ay = Fy / earthMass;
+			
+			// (post) velocity equation
+			earthVx = earthVx + ax * dt;
+			earthVy = earthVy + ay * dt;
+			
+			// (post) position equation
+			earthX = earthX + earthVx * dt;
+			earthY = earthY + earthVy * dt;
+			
+			//redraws frame and makes background black
+			StdDraw.clear(StdDraw.BLACK);
+			
+			/*
+			Draws Sun 
+			(stationary but must be in loop 
+			as we include clear method too */
+			StdDraw.setPenColor(StdDraw.YELLOW);
+			StdDraw.filledCircle(sunX, sunY, 1.0e10);
+			
+			// Draws the Earth's path
+			StdDraw.setPenColor(StdDraw.BLUE);
+			StdDraw.filledCircle(earthX, earthY, 5.0e9);
+			
+			// Displays
+			StdDraw.show();
+			StdDraw.pause(1);
+		}
 	}
 }
