@@ -1,3 +1,5 @@
+/* Follows initial conditions of 
+ * Princeton COS-126's N-Body Simulation Assignment */
 
 public class Body {
 	public static void main(String[] args) {
@@ -14,6 +16,7 @@ public class Body {
 		//mass of planets and gravitational strength constant
 		double earthMass = 5.974e24;
 		double sunMass = 1.989e30;
+		double marsMass = 6.419e23;
 		double G = 6.67e-11;
 		double F;
 		
@@ -32,6 +35,13 @@ public class Body {
 		
 		double earthVx = 0;
 		double earthVy = 2.98e4;
+		
+		//mars initial values
+		double marsX = 2.279e11;
+		double marsY = 0;
+		
+		double marsVx = 0;
+		double marsVy = 2.41e4;
 		
 		for (double t = 0; t < T; t += dt) {
 			
