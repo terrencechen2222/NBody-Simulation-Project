@@ -9,14 +9,11 @@ public class Body {
 		double dt = 25000.0;
 		
 		// amount of bodies
-		int N = 3;
+		int N = 5;
 		// universe radius
 		double R = 2.50e11;
 		
-		//mass of planets and gravitational strength constant
-		double earthMass = 5.974e24;
-		double sunMass = 1.989e30;
-		double marsMass = 6.419e23;
+		//gravitational strength constant
 		double G = 6.67e-11;
 		double F;
 		
@@ -25,38 +22,53 @@ public class Body {
 		StdDraw.setYscale(-R, R);
 		StdDraw.enableDoubleBuffering();
 		
-		//sun position
+		//sun 
+		double sunMass = 1.989e30;
 		double sunX = 0;
 		double sunY = 0;
 		
-		//earth initial values
+		//mercury
+		double mercuryMass = 3.302e23;
+		double mercuryX = 5.790e10;
+		double mercuryY = 0;
+		double mercuryVx = 0;
+		double mercuryVy = 4.790e4;
+		
+		//venus
+		double venusMass = 4.869e24;
+		double venusX = 1.082e11;
+		double venusY = 0;
+		double venusVx = 0;
+		double venusVy = 3.500e4;
+		
+		//earth
+		double earthMass = 5.974e24;
 		double earthX = 1.496e11;
 		double earthY = 0;
-		
 		double earthVx = 0;
 		double earthVy = 2.98e4;
 		
-		//mars initial values
+		//mars
+		double marsMass = 6.419e23;
 		double marsX = 2.279e11;
 		double marsY = 0;
-		
 		double marsVx = 0;
 		double marsVy = 2.41e4;
 		
-		double[] mass = {earthMass, marsMass, sunMass};
+		double[] mass = {sunMass, mercuryMass, venusMass, earthMass, marsMass};
 		
-		double[] rx = {earthX, marsX, sunX};
-		double[] ry = {earthY, marsY, sunY};
+		double[] rx = {sunX, mercuryX, venusX, earthX, marsX};
+		double[] ry = {sunY, mercuryY, venusY, earthY, marsY};
 		
-		double[] vx = {earthVx, marsVx, 0};
-		double[] vy = {earthVy, marsVy, 0};
+		double[] vx = {0, mercuryVx, venusVx, earthVx, marsVx};
+		double[] vy = {0, mercuryVy, venusVy, earthVy, marsVy};
 		
 		double[] ax = new double[N];
 		double[] ay = new double[N];
 		
 		//for display purposes
-		java.awt.Color[] colors = {StdDraw.BLUE, StdDraw.RED, StdDraw.YELLOW};
-		double[] radius = {5.0e9, 4.0e9, 1.0e10};
+		java.awt.Color[] colors = {StdDraw.YELLOW, StdDraw.GRAY, StdDraw.ORANGE, StdDraw.BLUE, StdDraw.RED};
+		double[] radius = {1.0e10, 3.0e9, 4.5e9, 5.0e9, 4.0e9};
 		
 for (double t = 0; t < T; t += dt) {
 
