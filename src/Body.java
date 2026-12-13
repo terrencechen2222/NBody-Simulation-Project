@@ -9,7 +9,7 @@ public class Body {
 		double dt = 25000.0;
 		
 		// amount of bodies
-		int N = 5;
+		int N = 3;
 		// universe radius
 		double R = 2.50e11;
 		
@@ -43,50 +43,80 @@ public class Body {
 		double marsVx = 0;
 		double marsVy = 2.41e4;
 		
-		for (double t = 0; t < T; t += dt) {
-			
-			//using pythagorean theorem to find distance
-			
-			//earth position
-			double E_S_dx = sunX - earthX;
-			double E_S_dy = sunY - earthY;
-			double r = Math.sqrt(E_S_dx*E_S_dx+E_S_dy*E_S_dy);
-			
-			// force vectors of Earth
-			F = G * earthMass * sunMass / (r * r);
-			
-			double Fx = F * E_S_dx / r;
-			double Fy = F * E_S_dy / r;
-			
-			// acceleration of Earth
-			double ax = Fx / earthMass;
-			double ay = Fy / earthMass;
-			
-			// (post) velocity equation
-			earthVx = earthVx + ax * dt;
-			earthVy = earthVy + ay * dt;
-			
-			// (post) position equation
-			earthX = earthX + earthVx * dt;
-			earthY = earthY + earthVy * dt;
-			
-			//redraws frame and makes background black
-			StdDraw.clear(StdDraw.BLACK);
-			
-			/*
-			Draws Sun 
-			(stationary but must be in loop 
-			as we include clear method too */
-			StdDraw.setPenColor(StdDraw.YELLOW);
-			StdDraw.filledCircle(sunX, sunY, 1.0e10);
-			
-			// Draws the Earth's path
-			StdDraw.setPenColor(StdDraw.BLUE);
-			StdDraw.filledCircle(earthX, earthY, 5.0e9);
-			
-			// Displays
-			StdDraw.show();
-			StdDraw.pause(1);
-		}
+		double[] mass = {earthMass, marsMass, sunMass};
+		
+		double[] rx = {earthX, marsX, sunX};
+		double[] ry = {earthY, marsY, sunY};
+		
+		double[] vx = {earthVx, marsVx, 0};
+		double[] vy = {earthVy, marsVy, 0};
+		
+		double[] ax = new double[N];
+		double[] ay = new double[N];
+		
+		//for display purposes
+		java.awt.Color[] colors = {StdDraw.BLUE, StdDraw.RED, StdDraw.YELLOW};
+		double[] radius = {5.0e9, 4.0e9, 1.0e10};
+		
+for (double t = 0; t < T; t += dt) {
+
+//calculate accelerations
+for (int i = 0; i < N; i++) {
+	
+	double netFx = 0;
+	double netFy = 0;
+	
+	for (int j = 0; j < N; j++) {
+		
+		if (i != j) {
+		//calculates forces
+		double dx = rx[j] - rx[i];
+		double dy = ry[j] - ry[i];
+		
+		double r = Math.sqrt(dx*dx + dy*dy);
+		
+		F = G * mass[i] * mass[j] / (r * r);
+		
+		double Fx = F * dx / r;
+		double Fy = F * dy / r;
+		
+		netFx += Fx;
+		netFy += Fy;
+		
+		}	
+	}
+	
+	//gives total acceleration
+	ax[i] = netFx / mass[i];
+	ay[i] = netFy / mass[i];
+
+}
+
+	for (int i = 0; i < N; i++) {
+		
+		//(post) velocity and position
+		vx[i] += ax[i] * dt;
+		vy[i] += ay[i] * dt;
+		
+		rx[i] += vx[i] * dt;
+		ry[i] += vy[i] * dt;
+	}
+
+	
+	//display
+	StdDraw.clear(StdDraw.BLACK);
+	
+	for (int i = 0; i < N; i++) {
+		
+		StdDraw.setPenColor(colors[i]);
+		StdDraw.filledCircle(rx[i],  ry[i],  radius[i]);
+		
+	}
+	
+	StdDraw.show();
+	StdDraw.pause(1);
+	
+}
+//outer end
 	}
 }
