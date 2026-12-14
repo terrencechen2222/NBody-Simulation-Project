@@ -1,17 +1,23 @@
 /* Follows initial conditions of 
  * Princeton COS-126's N-Body Simulation Assignment */
+import java.util.Scanner;
+import java.io.File;
+import java.io.FileNotFoundException;
 
 public class Body {
-	public static void main(String[] args) {
+	public static void main(String[] args) throws FileNotFoundException {
 		// 5 years of simulation
 		double T = 157788000.0;
 		// fast forward 25000 second per calculation
 		double dt = 25000.0;
+		// 25ms delay
+		int delay = 25;
+		// pause or resume boolean
+		boolean pause = false;
 		
-		// amount of bodies
-		int N = 5;
-		// universe radius
-		double R = 2.50e11;
+		Scanner input = new Scanner(new File("planets.txt"));
+		int N = input.nextInt();
+		double R = input.nextDouble();
 		
 		//gravitational strength constant
 		double G = 6.67e-11;
@@ -22,53 +28,52 @@ public class Body {
 		StdDraw.setYscale(-R, R);
 		StdDraw.enableDoubleBuffering();
 		
-		//sun 
-		double sunMass = 1.989e30;
-		double sunX = 0;
-		double sunY = 0;
+		//Reads initial condition from planets.txt
+		double[] mass = new double[N];
 		
-		//mercury
-		double mercuryMass = 3.302e23;
-		double mercuryX = 5.790e10;
-		double mercuryY = 0;
-		double mercuryVx = 0;
-		double mercuryVy = 4.790e4;
+		double[] rx = new double[N];
+		double[] ry = new double[N];
 		
-		//venus
-		double venusMass = 4.869e24;
-		double venusX = 1.082e11;
-		double venusY = 0;
-		double venusVx = 0;
-		double venusVy = 3.500e4;
+		double[] vx = new double[N];
+		double[] vy = new double[N];
 		
-		//earth
-		double earthMass = 5.974e24;
-		double earthX = 1.496e11;
-		double earthY = 0;
-		double earthVx = 0;
-		double earthVy = 2.98e4;
-		
-		//mars
-		double marsMass = 6.419e23;
-		double marsX = 2.279e11;
-		double marsY = 0;
-		double marsVx = 0;
-		double marsVy = 2.41e4;
-		
-		double[] mass = {sunMass, mercuryMass, venusMass, earthMass, marsMass};
-		
-		double[] rx = {sunX, mercuryX, venusX, earthX, marsX};
-		double[] ry = {sunY, mercuryY, venusY, earthY, marsY};
-		
-		double[] vx = {0, mercuryVx, venusVx, earthVx, marsVx};
-		double[] vy = {0, mercuryVy, venusVy, earthVy, marsVy};
+		String[] image = new String[N];
 		
 		double[] ax = new double[N];
 		double[] ay = new double[N];
 		
-		//for display purposes
-		java.awt.Color[] colors = {StdDraw.YELLOW, StdDraw.GRAY, StdDraw.ORANGE, StdDraw.BLUE, StdDraw.RED};
-		double[] radius = {1.0e10, 3.0e9, 4.5e9, 5.0e9, 4.0e9};
+		//visualize orbital trials
+		double[][] trailX = new double[N][1000];
+		double[][] trailY = new double[N][1000];
+		int count = 0;
+		int steps = 0;
+		
+		for (int i = 0; i <N; i++) {	
+			rx[i] = input.nextDouble();
+			ry[i] = input.nextDouble();
+			
+			vx[i] = input.nextDouble();
+			vy[i] = input.nextDouble();
+			
+			mass[i] = input.nextDouble();
+			image[i] = input.next();
+		}
+		
+		input.close();
+		
+		//preserves initial conditions
+		double[] irx = new double[N];
+		double[] iry = new double[N];
+		
+		double[] ivx = new double[N];
+		double[] ivy = new double[N];
+		
+		for (int i = 0; i < N; i++) {
+			irx[i] = rx[i];
+			iry[i] = ry[i];
+			ivx[i] = vx[i];
+			ivy[i] = vy[i];
+		}
 		
 for (double t = 0; t < T; t += dt) {
 
@@ -113,21 +118,134 @@ for (int i = 0; i < N; i++) {
 		rx[i] += vx[i] * dt;
 		ry[i] += vy[i] * dt;
 	}
+	
+	//initializes trail position
+	if (steps % 10 == 0 && count < 1000) {
+		for (int i = 0; i < N; i++) {
+			trailX[i][count] = rx[i];
+			trailY[i][count] = ry[i];
+		}
+		count++;
+	}
+	steps++;
 
 	
-	//display
-	StdDraw.clear(StdDraw.BLACK);
+	//Pause and delay change inputs
+	if (StdDraw.hasNextKeyTyped()) {
+		char key = StdDraw.nextKeyTyped();
+		
+		if (key == '+' || key == '=') {
+			delay = Math.max(0, delay - 5);
+		}
+		else if (key == '-') {
+			delay = Math.max(0, delay + 5);
+		}
+		else if (key == ' ') {
+			pause = !pause;
+		}
+		else if (key == 'r' || key == 'R') {
+			//resets to initial conditions
+			for (int i = 0; i < N; i++) {
+				rx[i] = irx[i];
+				ry[i] = iry[i];
+				vx[i] = ivx[i];
+				vy[i] = ivy[i];
+			}
+			//reset trails
+			count = 0;
+			steps = 0;
+			
+			//reset time
+			t = 0;
+		}
+	}
 	
+	//Displays paused when paused
+	while (pause) {
+		StdDraw.setPenColor(StdDraw.BLACK);
+		StdDraw.filledRectangle(0,  R * .7,  R * .35,  R * .04);
+		
+		StdDraw.setPenColor(StdDraw.RED);
+		StdDraw.text(0,  R * 0.7, "Status: Paused");
+		
+		StdDraw.show();
+		if (StdDraw.hasNextKeyTyped()) {
+			char key = StdDraw.nextKeyTyped();
+			if (key == ' ') {
+				pause = false;
+			}
+			else if (key == 'r' || key == 'R') {
+				//resets to initial conditions
+				for (int i = 0; i < N; i++) {
+					rx[i] = irx[i];
+					ry[i] = iry[i];
+					vx[i] = ivx[i];
+					vy[i] = ivy[i];
+				}
+				//reset trails
+				count = 0;
+				steps = 0;
+				
+				//reset time
+				t = 0;
+				
+				//redraws to initial conditions
+				StdDraw.clear(StdDraw.BLACK);
+				
+				for (int i = 0; i < N; i++) {
+					StdDraw.picture(rx[i],  ry[i],  image[i]);
+				}
+				
+				//update info
+				StdDraw.setPenColor(StdDraw.WHITE);
+				StdDraw.text(0,  R * .9,  "Elapsed Time: 0.0 years");
+				StdDraw.text(0,  R * .8, "Animation Delay: " + delay + " ms");
+				StdDraw.setPenColor(StdDraw.RED);
+				StdDraw.text(0,  R * 0.7, "Status: Paused");
+				//stays paused
+				pause = true;
+			}
+		}
+		StdDraw.pause(50);
+	}
+	
+	//Displays everything
+	if (steps % 10 == 0) {
+	StdDraw.clear(StdDraw.BLACK);
+	StdDraw.setPenColor(StdDraw.WHITE);
+	StdDraw.setPenRadius(0.001);
+	
+	//Draws trail
+	for (int i = 0; i < N; i++) {
+		for (int j = 1; j < count; j++) {
+			StdDraw.line(trailX[i][j-1], trailY[i][j-1], trailX[i][j], trailY[i][j]);
+		}
+	}
+	
+	//draw planets
 	for (int i = 0; i < N; i++) {
 		
-		StdDraw.setPenColor(colors[i]);
-		StdDraw.filledCircle(rx[i],  ry[i],  radius[i]);
+		StdDraw.picture(rx[i], ry[i], image[i]);
 		
 	}
 	
-	StdDraw.show();
-	StdDraw.pause(1);
+	//draws interface text
+	double years = (t + dt) / 31557600.0;
+	StdDraw.setPenColor(StdDraw.WHITE);
+	StdDraw.text(0,  R * .9,  "Elapsed Time: " + Math.round(years * 100.0) / 100.0 + " years");
+	StdDraw.text(0,  R * .8, "Animation Delay: " + delay + " ms");
 	
+	String status = "";
+	if (pause) {
+		status = "Paused";
+	}
+	else if (!pause) {
+		status = "Running";
+	}
+	StdDraw.text(0,  R * .7,  "Status: " + status);
+	StdDraw.show();
+	StdDraw.pause(delay);
+	}
 }
 //outer end
 	}

@@ -114,5 +114,43 @@ public class Loop_Logic {
 		StdDraw.show();
 		StdDraw.pause(1);
 	}
-
+	//sun 
+			double sunMass = 1.989e30;
+			double sunX = 0;
+			double sunY = 0;
+			
+			//mercury
+			double mercuryMass = 3.302e23;
+			double mercuryX = 5.790e10;
+			double mercuryY = 0;
+			double mercuryVx = 0;
+			double mercuryVy = 4.790e4;
+			
+			//venus
+			double venusMass = 4.869e24;
+			double venusX = 1.082e11;
+			double venusY = 0;
+			double venusVx = 0;
+			double venusVy = 3.500e4;
+			
+			//earth
+			double earthMass = 5.974e24;
+			double earthX = 1.496e11;
+			double earthY = 0;
+			double earthVx = 0;
+			double earthVy = 2.98e4;
+			
+			//mars
+			double marsMass = 6.419e23;
+			double marsX = 2.279e11;
+			double marsY = 0;
+			double marsVx = 0;
+			double marsVy = 2.41e4;
+	double[] mass = {sunMass, mercuryMass, venusMass, earthMass, marsMass};
+	
+	double[] rx = {sunX, mercuryX, venusX, earthX, marsX};
+	double[] ry = {sunY, mercuryY, venusY, earthY, marsY};
+	
+	double[] vx = {0, mercuryVx, venusVx, earthVx, marsVx};
+	double[] vy = {0, mercuryVy, venusVy, earthVy, marsVy};
 }
