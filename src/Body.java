@@ -42,7 +42,7 @@ public class Body {
 		double[] ax = new double[N];
 		double[] ay = new double[N];
 		
-		//visualize orbital trials
+		//visualize orbital trails
 		double[][] trailX = new double[N][1000];
 		double[][] trailY = new double[N][1000];
 		int count = 0;
@@ -156,7 +156,7 @@ for (int i = 0; i < N; i++) {
 			steps = 0;
 			
 			//reset time
-			t = 0;
+			t = -dt;
 		}
 	}
 	
@@ -187,7 +187,7 @@ for (int i = 0; i < N; i++) {
 				steps = 0;
 				
 				//reset time
-				t = 0;
+				t = -dt;
 				
 				//redraws to initial conditions
 				StdDraw.clear(StdDraw.BLACK);
@@ -202,6 +202,8 @@ for (int i = 0; i < N; i++) {
 				StdDraw.text(0,  R * .8, "Animation Delay: " + delay + " ms");
 				StdDraw.setPenColor(StdDraw.RED);
 				StdDraw.text(0,  R * 0.7, "Status: Paused");
+				
+				StdDraw.show();
 				//stays paused
 				pause = true;
 			}
@@ -215,7 +217,7 @@ for (int i = 0; i < N; i++) {
 	StdDraw.setPenColor(StdDraw.WHITE);
 	StdDraw.setPenRadius(0.001);
 	
-	//Draws trail
+	//Draws trails
 	for (int i = 0; i < N; i++) {
 		for (int j = 1; j < count; j++) {
 			StdDraw.line(trailX[i][j-1], trailY[i][j-1], trailX[i][j], trailY[i][j]);
